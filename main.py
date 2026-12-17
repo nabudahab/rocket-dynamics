@@ -1,3 +1,4 @@
+from typing import no_type_check_decorator
 import cv2
 import pytesseract
 from os import makedirs, listdir, path
@@ -108,3 +109,41 @@ def extract_data(data_dir):
     for i in range(0, len(data)):
         dataset[i] = data[i+1]
     return dataset
+
+
+#Exports altitude and velocity data given a stage and output filepath
+def export_data(outfilepath, stagepath):
+    
+    #Check if stage path exists
+    if not path.exists(stagepath):
+        print("stagepath parameter invalid")
+        return None
+    
+    #Define output file
+    outFile = open(outfilepath, "w")
+
+    #Extract velocity data from images
+    v_data = extract_data(f"{stagepath}/speed")
+
+    #Extract altitude data from images
+    a_data = extract_data(f"{stagepath}/alt")
+
+    #Loop through altitude and velocity datasets by index
+    for i in range(0, len(v_data)):
+        
+
+        no_data = False
+        if v_data[i][:-1] == '':
+            outFile.write(f"{i}    0    {float(a_data[i][:-1])} \n")
+            no_data = True
+        if a_data[i][:-1] == '':
+            outFile.write(f"{i}    {int(v_data[i][:-1])}    0 \n")
+            no_data = True
+        if not no_data:
+            outFile.write(f"{i}    {int(v_data[i][:-1])}    {float(a_data[i][:-1])} \n")
+        
+    
+    #Close outputfile
+    outFile.close()
+
+export_data("data.txt", "frames/s1")
